@@ -1,0 +1,35 @@
+# Provider plugins and module cache
+.terraform/
+
+# State: holds resource details and secrets in plain text
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Variable files: may hold secrets. Commit a *.tfvars.example instead.
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Saved plans: contain the full state and secrets
+*.tfplan
+tfplan
+
+# Partial backend config: holds account-specific bucket names
+backend.hcl
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Local overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI config: may hold registry tokens
+.terraformrc
+terraform.rc
+
+# .terraform.lock.hcl is deliberately NOT ignored: commit it to pin provider versions.

@@ -12,7 +12,7 @@ The repo is at **phase 0**. It holds:
 - `docs/wireframes/*.html`: static HTML/CSS/JS mockups with no build step. Open them directly in a browser.
 - `backend/`: a FastAPI app with `GET /health` and one pytest. It has no database code yet.
 - `frontend/`: React + TS + Vite. One page that shows the backend health. No Tailwind or TanStack Query yet.
-- `infra/`: a placeholder. Terraform comes later.
+- `infra/`: the local Caddyfile, plus a Terraform scaffold (`versions.tf`, `providers.tf`: aws provider in eu-west-2, no resources, local git-ignored state). Never run `terraform plan`/`apply` or `aws` commands without the owner's say-so.
 - `docker-compose.yml`: db (Postgres 16), redis, backend, frontend (Vite), caddy, rustfs + s3-init, and livekit. Every image is pinned to an exact version, and every port is bound to `127.0.0.1`; keep it that way for any new service.
   - **Caddy** (`infra/caddy/Caddyfile`) is the only web entry, at http://localhost:8080 (HTTP only). `/api/*` goes to the backend with the prefix stripped (uvicorn runs with `--root-path /api`), and everything else, including the Vite HMR websocket, goes to the frontend. The backend (8000) and Vite (5173) ports aren't published.
   - **RustFS** is the local S3 stand-in, replacing MinIO, whose images are gone: S3 API on :9000, console on :9001. The one-shot `s3-init` container (aws-cli) creates the `officetalk-dev` bucket. There's no storage code yet.
