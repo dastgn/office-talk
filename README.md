@@ -8,7 +8,7 @@ A Discord-style collaboration site for businesses: company workspaces, team and 
 | --- | --- |
 | `backend/` | FastAPI app (Python 3.12) |
 | `frontend/` | React + TypeScript + Vite |
-| `infra/` | Local Caddy config now; Terraform later |
+| `infra/` | Local Caddy config; Terraform scaffold for AWS eu-west-2 (no resources yet) |
 | `scripts/` | Smoke test for the local stack |
 | `docs/` | Plan, decisions and wireframes |
 

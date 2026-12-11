@@ -676,7 +676,7 @@ Pricing, storage, roles and guests are settled. The few open items below each ha
 ### Still open
 
 - [ ] **Domain** for Office Talk. Needed before deploying in phase 0.
-- [ ] **Terraform or AWS CDK.** Suggested: Terraform.
+- [x] **Terraform or AWS CDK.** Decided: Terraform (see `docs/decisions.md`).
 - [ ] **Joining a new project.** When someone joins another project, re-split their 10 GB automatically (unless pinned)? Suggested: yes.
 - [ ] **Message retention default.** Suggested: keep until deleted; IT can set 90 days, 1 year or 3 years.
 - [ ] **Phase order.** Should files come before tasks and roadmap?
