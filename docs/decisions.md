@@ -19,3 +19,7 @@ One dated line per decision, newest at the bottom.
 - 2026-11-15: LiveKit and the S3 API aren't proxied through Caddy. The browser reaches them directly, as it will reach LiveKit Cloud and CloudFront in production.
 - 2026-11-15: Local LiveKit runs in dev mode with `--node-ip 127.0.0.1`, published on 127.0.0.1 as 7880/tcp (HTTP/WS), 7881/tcp (ICE over TCP) and 7882/udp (all media on one muxed port), with keys from `LIVEKIT_KEYS`. Only browsers on the same PC can join, and there's no TURN locally.
 - 2026-11-15: Every Docker image (compose and Dockerfiles) is pinned to an exact version tag, choosing releases at least 7 days old to match the Dependabot cooldown.
+- 2026-12-11: The AWS Region is eu-west-2 (London).
+- 2026-12-11: The AWS account is a classic account on the Free plan (about 6 months). Root has MFA and isn't used day to day. Daily access is the IAM user `fred-admin`, with MFA and no access keys.
+- 2026-12-11: IAM Identity Center is deferred, because enabling it creates an AWS Organization, which auto-upgrades the account from the Free plan and expires its credits. Revisit when we upgrade to Paid, and then replace the IAM user with SSO.
+- 2026-12-11: A monthly AWS cost budget of $20 exists in the console, with email alerts at 85% and 100% of actual spend and 100% of forecast spend.

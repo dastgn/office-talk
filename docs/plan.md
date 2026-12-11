@@ -336,7 +336,8 @@ Phase 1 is the longest, at 13 weeks, because accounts, permissions, live chat, r
 - [ ] Write `CLAUDE.md`, `README.md` and `docs/plan.md` (this plan)
 - [x] Docker Compose: FastAPI, Postgres, Redis, Caddy, RustFS (S3 stand-in, replacing MinIO), LiveKit server
 - [ ] GitHub Actions: lint, type check, test, build, accessibility checks; Dependabot, pip-audit, npm audit, secret scanning
-- [ ] Terraform for one small EC2 instance in eu-west-2, S3, CloudFront, SES, and an AWS budget alert at £12 and £15
+- [x] AWS account: classic account on the Free plan, root MFA (root unused day to day), daily IAM user with MFA and no access keys, $20 monthly budget with email alerts; the Region stays eu-west-2 (London)
+- [ ] Terraform for one small EC2 instance in eu-west-2, S3, CloudFront, SES; the monthly cost budget already exists in the console ($20, alerts at 85% and 100% actual and 100% forecast), and Terraform should codify it
 - [ ] Run the ICO fee self-assessment; deploy an empty "hello" app behind Cloudflare
 
 Done when: pushing to `main` deploys automatically, the live site loads over HTTPS, and the server wireframe is done.
@@ -670,6 +671,7 @@ Pricing, storage, roles and guests are settled. The few open items below each ha
 | Company address | `yoursite.com/c/acme` after sign-in |
 | AI summaries | Removed for now |
 | Joining calls | Mic and camera off; pre-join screen to switch them on |
+| AWS Region | eu-west-2 (London) |
 
 ### Still open
 
