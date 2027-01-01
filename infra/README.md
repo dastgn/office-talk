@@ -1,7 +1,7 @@
 # infra
 
 - `caddy/Caddyfile`: the local front door used by `docker-compose.yml`. A production Caddyfile comes with the deploy chunk.
-- `versions.tf`, `providers.tf`: the Terraform root for AWS in eu-west-2 (plan §8, phase 0). It only configures the provider so far; nothing has been provisioned.
+- `versions.tf`, `providers.tf`: the Terraform root for AWS in eu-west-2 (plan §8). It only configures the provider so far; nothing has been provisioned. The resources come in phase 1, just after basic live chat.
 
 ## Terraform
 
