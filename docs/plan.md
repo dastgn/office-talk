@@ -337,10 +337,9 @@ Phase 1 is the longest, at 13 weeks, because accounts, permissions, live chat, r
 - [x] Docker Compose: FastAPI, Postgres, Redis, Caddy, RustFS (S3 stand-in, replacing MinIO), LiveKit server
 - [ ] GitHub Actions: lint, type check, test, build, accessibility checks; Dependabot, pip-audit, npm audit, secret scanning
 - [x] AWS account: classic account on the Free plan, root MFA (root unused day to day), daily IAM user with MFA and no access keys, $20 monthly budget with email alerts; the Region stays eu-west-2 (London)
-- [ ] Terraform for one small EC2 instance in eu-west-2, S3, CloudFront, SES; the monthly cost budget already exists in the console ($20, alerts at 85% and 100% actual and 100% forecast), and Terraform should codify it
-- [ ] Run the ICO fee self-assessment; deploy an empty "hello" app behind Cloudflare
+- [ ] Run the ICO fee self-assessment
 
-Done when: pushing to `main` deploys automatically, the live site loads over HTTPS, and the server wireframe is done.
+Done when: the stack runs locally with `docker compose up`, CI passes on every pull request, and the server wireframe is done.
 
 ### Phase 1: Accounts, companies, chat and safety (about 13 weeks)
 
@@ -349,7 +348,10 @@ Done when: pushing to `main` deploys automatically, the live site loads over HTT
 - [ ] Choose, create and join company; `/c/slug` paths; company home; invites
 - [ ] Roles: owner, IT admin, member; server manager, lead, member, viewer; the central `can()` function and cross-company tests
 - [ ] Platform admin page (`/platform`): create free companies and accounts, "free until" date picker, switch free or paid
-- [ ] Servers, channels, messages over WebSockets: send, edit, delete, threads, @mentions, reactions, attachments
+- [ ] Servers, channels, basic live messages over WebSockets: send and receive
+- [ ] Terraform for one small EC2 instance in eu-west-2, S3, CloudFront, SES; the monthly cost budget already exists in the console ($20, alerts at 85% and 100% actual and 100% forecast), and Terraform should codify it
+- [ ] Once two users can sign in and chat locally, deploy an empty "hello" app behind Cloudflare, then the real app; test accounts only until phase 1 is done
+- [ ] Message extras: edit, delete, threads, @mentions, reactions, attachments
 - [ ] Chats between people and group chats with Chat and Files tabs, pin, mute and unread
 - [ ] Search, in-app notifications, status and custom status, contact card with "reports to", Ctrl+K switcher
 - [ ] Settings: profile, notifications, members and roles, company; removing a member freezes their account
@@ -357,7 +359,7 @@ Done when: pushing to `main` deploys automatically, the live site loads over HTT
 - [ ] Privacy tools: export my data, delete my account, privacy complaint form with 30-day acknowledgement; essential cookies only
 - [ ] Under-18 accounts get private-by-default settings (Children's Code); Terms acceptance recorded with version and time; "authority order" items in the moderation queue with a 1-hour alert (EU terrorist content); locked evidence store with 1-year retention for NCMEC and NCA reports; written law enforcement request process
 
-Done when: three friends in one company can chat live, a platform admin can create a free company with an end date, a test takedown request is handled inside 48 hours, and automated tests prove a non-member cannot read a private server or another company's data.
+Done when: pushing to `main` deploys automatically, the live site loads over HTTPS, three friends in one company can chat live, a platform admin can create a free company with an end date, a test takedown request is handled inside 48 hours, and automated tests prove a non-member cannot read a private server or another company's data.
 
 ### Phase 2: Tasks, calendar and roadmap (about 10 weeks)
 
@@ -485,7 +487,7 @@ With AI removed, calls on LiveKit's free plan and Stripe in test mode, Office Ta
 
 | Phase | What runs | Extra per month |
 | --- | --- | --- |
-| 0–2 | One small EC2 instance (about 2 GB RAM) with FastAPI, Postgres, Redis, Caddy and the frontend, in eu-west-2 | £10–13 |
+| 1–2 (from the first deploy) | One small EC2 instance (about 2 GB RAM) with FastAPI, Postgres, Redis, Caddy and the frontend, in eu-west-2 | £10–13 |
 | 2–3 | S3 for files (about 1.8p per GB), SES for email | Under £2 at friend scale |
 | 3 | CloudFront in front of S3; first 1 TB a month of data out is free | £0 at friend scale |
 | 3 | Nightly backup of changed files to Glacier Deep Archive (about 0.14p per GB) | Pennies |
@@ -630,8 +632,8 @@ Security stays at full strength: it is what a technical reviewer of the CV looks
 | Uncontrolled sharing | No public links by default; share links expire and can be revoked; admins can switch them off | 3 |
 | Guest call abuse | One-room tokens that end after 6 hours, password option, waiting room, instant removal, CAPTCHA on join | 4 |
 | Payment data | Stripe Checkout and portal only; verify Stripe webhook signatures | 5 |
-| Leaked secrets and old dependencies | Secret scanning, Secrets Manager, Dependabot, pip-audit, npm audit, pinned versions | 0 |
-| Data exposure | TLS everywhere, encrypted database volume, S3 and backups, security headers | 0 |
+| Leaked secrets and old dependencies | Secret scanning, Secrets Manager, Dependabot, pip-audit, npm audit, pinned versions | 0 (Secrets Manager: 1) |
+| Data exposure | TLS everywhere, encrypted database volume, S3 and backups, security headers | 1 |
 | No trail after an incident | Log sign-ins, permission changes, admin actions and file transfers; never log passwords, tokens or message text | 1 |
 | Unknown weaknesses | OWASP ZAP scan, plus a fresh-eyes Claude review of the whole codebase against this table | 5 |
 
@@ -675,7 +677,7 @@ Pricing, storage, roles and guests are settled. The few open items below each ha
 
 ### Still open
 
-- [ ] **Domain** for Office Talk. Needed before deploying in phase 0.
+- [ ] **Domain** for Office Talk. Needed before the first deploy in phase 1.
 - [x] **Terraform or AWS CDK.** Decided: Terraform (see `docs/decisions.md`).
 - [ ] **Joining a new project.** When someone joins another project, re-split their 10 GB automatically (unless pinned)? Suggested: yes.
 - [ ] **Message retention default.** Suggested: keep until deleted; IT can set 90 days, 1 year or 3 years.
