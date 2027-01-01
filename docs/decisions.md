@@ -26,3 +26,19 @@ One dated line per decision, newest at the bottom.
 - 2026-12-11: Infrastructure as code uses Terraform (>= 1.17), not AWS CDK, with `hashicorp/aws` `~> 6.0` (locked at 6.75.0) in eu-west-2 and the default tag `project = "office-talk"`. No AWS profile, credentials or account ID go in the repo; the shell's `AWS_PROFILE` supplies them. `.terraform.lock.hcl` is committed with hashes for Windows, Linux and macOS. State stays local and git-ignored until remote state is decided.
 - 2027-01-01: We build locally first and deploy once two users can sign in and chat. The Terraform resources and the "hello" app deploy move from phase 0 to phase 1, just after basic live chat; no tasks are dropped. The live site is for test accounts only until phase 1 is done.
 - 2027-01-01: `httpx` moved from 0.28.1 to 0.29.0 via Dependabot (#8), replacing the 0.28.1 pin in the 2026-11-11 line. The plan to switch to `httpx2` is unchanged.
+- 2027-01-01: Sign-up accepts any email address, not only work email. It asks for date of birth: 16+ in the UK and EU, 18+ in the US. Under-18s get stricter privacy defaults.
+- 2027-01-01: Until their email is verified, people only see the "check your email" screen. The verification link lasts 24 hours.
+- 2027-01-01: Access tokens last 15 minutes. Without "Remember me" a session lasts 1 day. With it, there's no fixed end date: each visit renews it, and it expires after 90 days without a visit. Sign out, sign out everywhere and password reset always end it.
+- 2027-01-01: Passwords need at least 8 characters, at least 64 must be allowed, spaces are fine and there are no symbol rules. Company IT admins can raise their company's minimum, never below 8.
+- 2027-01-01: Company rules for MFA, login methods and password length are checked when someone opens that company, not at login, because one person can belong to companies with different rules.
+- 2027-01-01: Only a password hash is stored, so length can't be checked later. `users` keeps the highest minimum the password has been checked against, never its length. If a company needs more, the person retypes their password once, and picks a new one only if it's too short. Google/Microsoft-only users skip this.
+- 2027-01-01: Password reset links last 30 minutes and work once. A reset signs out every device and doesn't skip MFA. Changing a password in Settings asks for the current one.
+- 2027-01-01: MFA comes with 10 one-time recovery codes for a lost device.
+- 2027-01-01: A Google or Microsoft login is linked to an existing account with the same email only after the person signs in the original way.
+- 2027-01-01: The first platform admin is created by a command on the server, never through the website. Platform admins can't read company content unless it has been reported, and every read of reported content is logged.
+- 2027-01-01: Local development uses a small mail-catcher container, so test emails never leave the PC.
+- 2027-01-01: Tables that belong to a person (such as `user_sessions` and `platform_admins`) have no `company_id`; plan section 7 lists them. `audit_log` leaves it empty for sign-ins and platform actions. New tables: `user_identities`, `passkeys`, `recovery_codes`, `email_tokens`, `terms_acceptances` and `invites`.
+- 2027-01-01: Freezing a member blocks only that company, at once. They stay signed in to their other companies.
+- 2027-01-01: Phase 1 build order: database, sign-up and verification, login and sessions, companies and roles, servers and basic chat, password reset, MFA, Google/Microsoft, platform admin, then deploy. This replaces the earlier 2027-01-01 plan to deploy just after basic live chat.
+- 2027-01-01: Phase 0 doesn't block phase 1, but the server wireframe comes before any server screens, and the ICO fee check comes before the first deploy.
+- 2027-01-01: Sign-up asks for country next to date of birth, so the 18+ rule can be applied to people in the US.

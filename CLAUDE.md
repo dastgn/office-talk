@@ -39,7 +39,7 @@ Run a single test with `docker compose run --rm --no-deps backend pytest tests/t
 
 ## How to work from the plan
 
-- Build in the phase order of plan §8, and finish each phase's "Done when" check before starting the next. Don't add features outside the current phase. Work only on the issue named in the prompt.
+- Build in the phase order of plan §8, and finish each phase's "Done when" check before starting the next. One exception: phase 1 can start before phase 0 is finished, but the server wireframe comes before any server screens and the ICO fee check before the first deploy. Don't add features outside the current phase. Work only on the issue named in the prompt.
 - Where the plan says **Decision needed** (or lists something under §13 "Still open"), stop and ask the owner. Don't guess.
 - If a wireframe and `plan.md` disagree, the plan wins and the wireframe gets updated. Plan §3 lists the known gaps for each screen (for example, Messages should have only Chat and Files tabs, and the pre-join screen starts with mic and camera **off**).
 - Record decisions in `docs/decisions.md`, one dated line each. When a checklist item is done, tick it in `docs/plan.md`.
@@ -73,7 +73,7 @@ The backend is a modular monolith on AWS (eu-west-2):
 Rules that cut across the whole codebase:
 
 - **Permissions:** every permission check goes through one function, `can(user, company, server, action, resource)` in `backend/app/permissions.py`. Never put checks inside route handlers.
-- **Multi-tenancy:** every table except `users` has `company_id`, and every query on company data filters on it. Each new endpoint gets a cross-company access test.
+- **Multi-tenancy:** every table that holds company data has `company_id`, and every query on company data filters on it. Tables that belong to a person (such as `users` and `user_sessions`) don't have it; plan §7 lists them. Each new endpoint gets a cross-company access test.
 - **Migrations:** schema changes go only through Alembic migrations. Use UUID primary keys and `created_at`/`updated_at` everywhere.
 - **Provider interfaces:** calls (`CallProvider`), email (`Mailer`), storage (`Storage`) and billing (`Billing`) each sit behind a small interface class, so swapping a provider touches one file.
 - **Shared scope pattern:** files and folders use `scope` = `personal` | `chat` | `server`; tasks, calendar events and roadmap items use `scope` = `personal` | `server`, plus the matching id. Chat attachments live in an automatic Chat folder and count against storage once. Personal views ("My tasks", "My calendar") are queries across scopes, not copies.

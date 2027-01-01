@@ -21,7 +21,7 @@ v4 (10 Nov 2026, evening) settles pricing and storage on a Microsoft-style model
 
 How a developer or AI should use this plan:
 
-1. Build in the phase order in section 8. Finish each phase's "done when" check before starting the next.
+1. Build in the phase order in section 8. Finish each phase's "done when" check before starting the next. One exception: phase 1 can start before phase 0 is finished (section 8).
 2. Do not add features outside the current phase.
 3. Where the plan says **Decision needed**, stop and ask the owner instead of guessing.
 4. When a wireframe and this plan disagree, this plan wins and the wireframe gets updated.
@@ -55,9 +55,9 @@ There are three layers: you as the platform owner, a company role, then a server
 
 | Role | Layer | Can do |
 | --- | --- | --- |
-| Platform admin (you) | Whole site | Create free companies and accounts with a "free until" date, switch a company between free and paid, see platform health; MFA required, every action logged |
+| Platform admin (you) | Whole site | Create free companies and accounts with a "free until" date, switch a company between free and paid, see platform health; can't read company content unless it has been reported, and each read is logged; MFA required, every action logged |
 | Owner | Company (exactly one) | Everything the IT team can, plus billing, change plan, transfer ownership, delete the company |
-| IT admin | Company | Add and remove users, create servers, set policies (retention, guest rules, MFA, login methods), assign storage anywhere, see the audit log, transfer and close leavers' accounts |
+| IT admin | Company | Add and remove users, create servers, set policies (retention, guest rules, MFA, login methods, minimum password length), assign storage anywhere, see the audit log, transfer and close leavers' accounts |
 | Member | Company | Sign in, chats, own private space, join servers they are added to or that are open to everyone |
 | Manager | One server (team or project) | Manage channels, members, roles and permission switches; get storage alerts for the project and for its members' personal storage; decide where the company's 10 GB and any extra storage go |
 | Lead | One server | Create and assign tasks, edit the roadmap, schedule meetings (if the manager allows) |
@@ -67,9 +67,23 @@ There are three layers: you as the platform owner, a company role, then a server
 
 A person's "team manager" for personal storage is the manager they report to on their contact card. If none is set, the alert goes to the IT team only.
 
+### Accounts, sign-in and sessions
+
+- **Sign-up:** any email address, not only a work one. We ask for date of birth and, next to it, country: 16+ in the UK and EU, 18+ in the US. Under-18s get stricter privacy defaults.
+- **Email verification:** until the email is verified, the person only sees the "check your email" screen. The link lasts 24 hours.
+- **Passwords:** at least 8 characters, and at least 64 must be allowed. Spaces are fine and there are no symbol rules. Passwords are checked against known breaches.
+- **Sessions:** access tokens last 15 minutes and are renewed by a refresh token that changes on each use. Without "Remember me", a session lasts 1 day. With it, the person stays signed in on that device with no fixed end date: each visit renews it, and it expires after 90 days without a visit. Sign out, sign out everywhere and password reset always end it.
+- **Password reset:** the emailed link lasts 30 minutes and works once. A reset signs out every device and doesn't skip MFA.
+- **MFA recovery:** 10 one-time recovery codes, for a lost device.
+- **Company rules (MFA, login methods, minimum password length):** checked when someone opens that company, not at sign-in, because one person can belong to companies with different rules.
+- **Company password minimum:** IT admins can raise it, never below 8. Only a hash is stored, so a password's length can't be looked up later. Instead, `users` keeps the highest minimum the password has been checked against, never its real length. If a company needs more, the person types their current password once: if it's long enough they go in, and if not they choose a new one. One account has one password, so a new one applies everywhere. People who only use Google or Microsoft have no password and skip this check.
+- **Same email, two ways to sign in:** Google or Microsoft is linked to an existing account only after the person signs in the original way.
+
 ### Free companies (platform admin)
 
 - A hidden page at `/platform`, only for platform admins, protected by MFA and IP rate limits.
+- The first platform admin is created by a command run on the server, never through the website.
+- Platform admins can't read a company's content unless it has been reported. Every read of reported content goes in `audit_log`.
 - **Create company:** name, owner email, seats, storage, and a **Free until** date picker (or "no end date").
 - **Create accounts:** add users to any free company, or send invite links.
 - **Switch plan:** turn an existing company free or back to paid. Free companies get every feature and never reach Stripe.
@@ -83,6 +97,8 @@ A person's "team manager" for personal storage is the manager they report to on 
 3. A frozen account still uses a paid seat until it is closed, and its storage still counts.
 4. The IT team or manager presses **Transfer files and close**, picks another member, and the files move into that member's personal files in a folder named after the leaver.
 5. The account closes and the seat is freed from the next bill. The audit log records who did it.
+
+Freezing affects only this company. If the person belongs to other companies, they stay signed in and can keep using those.
 
 Personal files are private only while someone is a member. The "Only you can see this" label becomes "Private to you. If you leave, your manager and IT team can access these files." The privacy notice says the same.
 
@@ -111,8 +127,8 @@ The wireframes cover 13 screens plus shared behaviour in `app.js`, `site.js`, `a
 | --- | --- | --- | --- |
 | Landing (`index.html`) | Hero, features, how it works, quote, footer | 5 | Placeholder copy; "portfolio demo" note; owner and contact details in the footer (section 11) |
 | Pricing (`pricing.html`) | Three plans, monthly/yearly toggle, comparison table, FAQ | 5 | Rebuild as one plan: £7 per seat (min 3), storage add-ons, a seat and storage calculator, 14-day trial, "10% off yearly" toggle |
-| Sign up (`signup.html`) | Name, work email, password meter, accept terms, Google/Microsoft | 1 | Add 16+ confirmation, breached-password check, email-verification screen |
-| Sign in (`login.html`) | Email/password, remember me, reset flow, SSO | 1 | Add MFA code screen and "new device" email |
+| Sign up (`signup.html`) | Name, email (any address), password meter, accept terms, Google/Microsoft | 1 | Label the field "Email", not "Work email"; add date of birth with country next to it, breached-password check, email-verification screen |
+| Sign in (`login.html`) | Email/password, remember me, reset flow, SSO | 1 | Label the fields "Email", not "Work email"; add MFA code screen and "new device" email |
 | Choose company (`create-company.html`) | Your companies, create company, join by invite | 1 | The "company address" field becomes the path slug (`yoursite.com/c/acme`) |
 | Company home (`company.html`) | Stats, server cards, create server, invite people, upcoming meetings, online members | 1 | "Calls this week" stat needs call data from phase 4 |
 | **Server (`server.html`)** | **Stub only** | 0 (design), 1–2 (build) | **The owner designs it in phase 0: channel list, the four top tabs, member list, project storage bar** |
@@ -123,7 +139,7 @@ The wireframes cover 13 screens plus shared behaviour in `app.js`, `site.js`, `a
 | Personal roadmap (`personal-roadmap.html`) | Goals × months, milestones with tasks, auto status, today line | 2 | Server roadmap needs dependencies and drag to change dates |
 | Call (`call.html`) | Grid/speaker view, screen share, raise hand, reactions, in-call chat, waiting room, invite modal with password | 4 | Hide the record button; show a 6-hour countdown on guest tiles; end guest links when the meeting ends |
 | Pre-join (`join.html`) | Camera preview, name, mic/camera pick, password | 4 | Use it for members too; mic and camera start **off**; CAPTCHA for guests |
-| Settings (`settings.html`) | Profile, status, password, notifications, members and roles, invites and guest links, company, plan, danger zone | 1 | Add security (MFA, devices), data export, privacy complaint form, audit log, retention, frozen members with "Transfer files and close", and a **Storage** tab for managers and IT |
+| Settings (`settings.html`) | Profile, status, password, notifications, members and roles, invites and guest links, company, plan, danger zone | 1 | Company roles must be Owner, IT admin and Member (no "Admin" or "Guest"); ask for the current password before changing it; add security (MFA, recovery codes, devices), data export, privacy complaint form, audit log, retention, frozen members with "Transfer files and close", and a **Storage** tab for managers and IT |
 | App-wide (`app.js`) | Ctrl+K switcher, in-app tab strip, right-click "open in new tab", status card, switch accounts | 1 (switcher, status), 6 (tabs, switch accounts) | Keep the right-click menu, but check testers like it |
 
 Screens not yet wireframed, needed before their phase: the server view, phone layouts, the **platform admin page** (`/platform`), the **storage settings** for managers and IT (allocations, split or pin, add-ons, alerts), company admin (audit log, retention, MFA policy), notifications inbox, search results, report and takedown forms with the moderation queue, privacy complaint form, and the trial and checkout screens.
@@ -260,7 +276,7 @@ Every request passes Cloudflare and the FastAPI backend; only call media and fil
 | Voice and video | LiveKit Cloud free plan + `@livekit/components-react`; LiveKit server in Docker for development | Section 5 |
 | Office editing | OnlyOffice Document Server (self-hosted, phase 3) | Word, PowerPoint and Excel in the browser |
 | File storage | AWS S3, private buckets, served through CloudFront signed URLs; nightly backup of changed files to Glacier Deep Archive (RustFS locally, replacing the archived MinIO) | Cheap, durable, versioning built in |
-| Email | AWS SES, through one queue | Cheap transactional email |
+| Email | AWS SES, through one queue; a small mail-catcher container locally | Cheap transactional email; test emails never leave the PC |
 | Payments | Stripe Billing in test mode, Checkout and customer portal | Seats, storage and trial (section 4) |
 | Edge | Cloudflare (DNS, DDoS protection, firewall, Turnstile CAPTCHA) | Free plan covers it |
 | Infrastructure as code | Terraform | Whole AWS setup rebuildable from the repo; strong CV skill |
@@ -276,15 +292,21 @@ Three design rules:
 
 ## 7. Data model
 
-Every table except `users` carries a `company_id`. Use UUID primary keys and `created_at`/`updated_at` everywhere. Tasks, events, files and roadmap items share one scope pattern: `scope` = server, dm or personal, plus the matching id. That lets the same task code serve server tabs, chat files and the private space.
+Every table that holds company data carries a `company_id`. The exceptions belong to a person, not a company, and are looked up by user: `users`, `user_identities`, `passkeys`, `recovery_codes`, `email_tokens`, `terms_acceptances`, `user_sessions`, `platform_admins` and `privacy_requests`. `audit_log` has a `company_id` for company actions and leaves it empty for sign-ins and platform actions. Use UUID primary keys and `created_at`/`updated_at` everywhere. Tasks, events, files and roadmap items share one scope pattern: `scope` = server, dm or personal, plus the matching id. That lets the same task code serve server tabs, chat files and the private space.
 
 | Table | Key fields | Notes |
 | --- | --- | --- |
-| companies | name, slug (the `/c/slug` path), industry, size band, logo colour, plan (paid, trial, free), free\_until, settings (retention, guest policy, MFA rule) | Free companies are created by the platform admin |
+| companies | name, slug (the `/c/slug` path), industry, size band, logo colour, plan (paid, trial, free), free\_until, settings (retention, guest policy, MFA rule, login methods, minimum password length) | Free companies are created by the platform admin |
 | subscriptions | company, Stripe ids (test mode), seats (min 3), +10 GB packs, +100 GB packs, monthly or yearly, trial ends, status | Phase 5 |
 | platform\_admins | user, granted\_by, MFA required | Only you at first; every action in `audit_log` |
-| users | email, name, password hash or SSO id, avatar, MFA secret, status, custom status, date of birth confirmed 16+ | A user can belong to several companies |
+| users | email, email verified at, name, password hash (empty if they only use Google or Microsoft), password minimum met, avatar, MFA secret, status, custom status, date of birth, country | A user can belong to several companies |
+| user\_identities | user, provider (Google, Microsoft), provider's user id | Lets one account sign in more than one way |
+| passkeys | user, credential id, public key, name, last used | MFA |
+| recovery\_codes | user, code hash, used at | 10 per user, one use each |
+| email\_tokens | user, type (verify email, reset password), token hash, expires at, used at | Verify lasts 24 hours; reset lasts 30 minutes |
+| terms\_acceptances | user, Terms version, accepted at | ESIGN record (section 11) |
 | company\_members | company, user, role (owner, IT admin, member), state (active, frozen, closed), job title, department, phone, location, time zone, pronouns, bio, skills, manager (reports to) | Manager gets personal-storage alerts |
+| invites | company, email, role, server (optional), token hash, invited by, expires at, accepted at | Joining a company by invite |
 | servers | company, name, type (team or project), visibility, icon, colour, storage limit (worked out) | Discord-style server |
 | server\_members | server, user, role (manager, lead, member, viewer), custom permissions | Managers control project storage |
 | storage\_allocations | user, server, GB, pinned (yes/no) | A person's 10 GB split across projects, or pinned to one |
@@ -303,8 +325,8 @@ Every table except `users` carries a `company_id`. Use UUID primary keys and `cr
 | notifications | user, type, link, read | In-app first; email in phase 6 |
 | reports, moderation\_actions | reporter, target, reason, law (OSA, DSA, DMCA, TAKE IT DOWN), received at, deadline, decision, statement of reasons, decided by | One queue for every kind of report (section 11) |
 | privacy\_requests | user, type (access, export, delete, correct, complaint), received at, acknowledged at, closed at | DUAA complaints duty and data rights |
-| user\_sessions | user, device, IP country, last seen, revoked | Device list and sign out everywhere |
-| audit\_log | actor, action, target, time | Admin and platform actions, guest entries, file access, transfers and closures |
+| user\_sessions | user, device, IP country, refresh token hash, remembered (yes/no), last seen, expires at, revoked | Device list and sign out everywhere |
+| audit\_log | actor, action, target, time | Sign-ins, admin and platform actions, platform admin reads of reported content, guest entries, file access, transfers and closures |
 | invoices, invoice\_items, time\_entries | company, client, number, due, status, totals; user, task, start, duration | Phase 6 |
 
 Personal views are queries, not copies. "My tasks" is every task assigned to the user across their servers, plus their personal lists. "My calendar" works the same way.
@@ -329,7 +351,7 @@ Phase 1 is the longest, at 13 weeks, because accounts, permissions, live chat, r
 
 ### Phase 0: Foundations (about 4 weeks)
 
-- [ ] Owner designs the missing server view (channel list, four top tabs, member list, storage bar) as `server.html`
+- [ ] Owner designs the missing server view (channel list, four top tabs, member list, storage bar) as `server.html` (needed before any server screens are built)
 - [ ] Owner adds phone layouts for chats, server chat, tasks and calendar
 - [ ] Move the approved wireframes into `docs/wireframes/`; create `docs/compliance/`
 - [x] Create the GitHub repo with `backend/`, `frontend/`, `infra/`, `docs/`
@@ -337,27 +359,34 @@ Phase 1 is the longest, at 13 weeks, because accounts, permissions, live chat, r
 - [x] Docker Compose: FastAPI, Postgres, Redis, Caddy, RustFS (S3 stand-in, replacing MinIO), LiveKit server
 - [ ] GitHub Actions: lint, type check, test, build, accessibility checks; Dependabot, pip-audit, npm audit, secret scanning
 - [x] AWS account: classic account on the Free plan, root MFA (root unused day to day), daily IAM user with MFA and no access keys, $20 monthly budget with email alerts; the Region stays eu-west-2 (London)
-- [ ] Run the ICO fee self-assessment
+- [ ] Run the ICO fee self-assessment (needed before the first deploy)
 
 Done when: the stack runs locally with `docker compose up`, CI passes on every pull request, and the server wireframe is done.
 
+Phase 1 can start before phase 0 is finished. Two items still hold up parts of it: the server wireframe comes before the server screens, and the ICO check comes before the first deploy.
+
 ### Phase 1: Accounts, companies, chat and safety (about 13 weeks)
 
-- [ ] Sign up with 16+ confirmation, email verification, sign in, password reset, Google and Microsoft sign-in
-- [ ] MFA (authenticator app and passkeys), required for owners, IT admins and platform admins; device list; rate limits and Turnstile
-- [ ] Choose, create and join company; `/c/slug` paths; company home; invites
-- [ ] Roles: owner, IT admin, member; server manager, lead, member, viewer; the central `can()` function and cross-company tests
-- [ ] Platform admin page (`/platform`): create free companies and accounts, "free until" date picker, switch free or paid
-- [ ] Servers, channels, basic live messages over WebSockets: send and receive
+Build these in the order listed. The rules are in section 2, "Accounts, sign-in and sessions".
+
+- [ ] Database: SQLAlchemy and Alembic set up, with the first migration
+- [ ] Sign-up and verification: any email address, date of birth and country with the age check (16+, or 18+ in the US), Terms acceptance recorded with version and time, breached-password check, email verification; `Mailer` and a local mail-catcher container
+- [ ] Login and sessions: sign in, "Remember me", sign out, device list, sign out everywhere, new-device email; rate limits and Turnstile
+- [ ] Companies and roles: choose, create and join company; `/c/slug` paths; company home; invites; owner, IT admin, member; company password minimum; the central `can()` function and cross-company tests
+- [ ] Servers and basic chat: servers, channels, server manager, lead, member, viewer; basic live messages over WebSockets: send and receive
+- [ ] Password reset
+- [ ] MFA (authenticator app and passkeys) with recovery codes, required for owners, IT admins and platform admins; company MFA rule
+- [ ] Google and Microsoft sign-in, with safe linking to an existing account; company login-method rule
+- [ ] Platform admin page (`/platform`): first admin created by a server command; create free companies and accounts, "free until" date picker, switch free or paid
 - [ ] Terraform for one small EC2 instance in eu-west-2, S3, CloudFront, SES; the monthly cost budget already exists in the console ($20, alerts at 85% and 100% actual and 100% forecast), and Terraform should codify it
-- [ ] Once two users can sign in and chat locally, deploy an empty "hello" app behind Cloudflare, then the real app; test accounts only until phase 1 is done
+- [ ] Deploy an empty "hello" app behind Cloudflare, then the real app (after the ICO check); test accounts only until phase 1 is done
 - [ ] Message extras: edit, delete, threads, @mentions, reactions, attachments
 - [ ] Chats between people and group chats with Chat and Files tabs, pin, mute and unread
 - [ ] Search, in-app notifications, status and custom status, contact card with "reports to", Ctrl+K switcher
-- [ ] Settings: profile, notifications, members and roles, company; removing a member freezes their account
-- [ ] Report button on every message and file; takedown forms (illegal content, copyright, intimate images); one moderation queue with deadlines, a 48-hour timer for intimate-image requests, and statements of reasons
+- [ ] Settings: profile, notifications, members and roles, company; removing a member freezes their access to that company
+- [ ] Report button on every message and file; takedown forms (illegal content, copyright, intimate images); one moderation queue with deadlines, a 48-hour timer for intimate-image requests, and statements of reasons; every platform admin read of reported content is logged
 - [ ] Privacy tools: export my data, delete my account, privacy complaint form with 30-day acknowledgement; essential cookies only
-- [ ] Under-18 accounts get private-by-default settings (Children's Code); Terms acceptance recorded with version and time; "authority order" items in the moderation queue with a 1-hour alert (EU terrorist content); locked evidence store with 1-year retention for NCMEC and NCA reports; written law enforcement request process
+- [ ] Under-18 accounts get private-by-default settings (Children's Code); "authority order" items in the moderation queue with a 1-hour alert (EU terrorist content); locked evidence store with 1-year retention for NCMEC and NCA reports; written law enforcement request process
 
 Done when: pushing to `main` deploys automatically, the live site loads over HTTPS, three friends in one company can chat live, a platform admin can create a free company with an end date, a test takedown request is handled inside 48 hours, and automated tests prove a non-member cannot read a private server or another company's data.
 
@@ -504,7 +533,7 @@ Not in the AWS budget: the Claude Pro plan.
 
 This is the full register of UK, EU and US laws that apply to Office Talk as of November 2026: long-standing laws and those that started this year. It also lists laws checked and found not to apply, and laws that start soon. Office Talk is built as if it were a real UK company serving all three regions, so this register is part of the portfolio. Free test companies from the platform admin page are used to run the checks, such as a full export or a takedown timer. This is not legal advice; a real launch needs a solicitor's review.
 
-**The 16+ decision matters.** UK and US law treat anyone under 18 as a child for some rules, so allowing 16- and 17-year-olds brings in the UK Children's Code and the Online Safety Act's children's duties. 16+ is still above the UK's age of consent for online services (13), at the top of the EU's 13–16 range, and above the COPPA line (under 13).
+**The 16+ decision matters.** UK and US law treat anyone under 18 as a child for some rules, so allowing 16- and 17-year-olds in the UK and EU (the US is 18+) brings in the UK Children's Code and the Online Safety Act's children's duties. 16+ is still above the UK's age of consent for online services (13), at the top of the EU's 13–16 range, and above the COPPA line (under 13).
 
 "Demo" says whether the law applies while Office Talk is an invite-only portfolio project: **Yes**, **Light** (some duties only), or **Launch** (only if it opens to the public or takes money).
 
@@ -516,7 +545,7 @@ This is the full register of UK, EU and US laws that apply to Office Talk as of 
 | Data (Use and Access) Act 2025 | Amends UK GDPR, DPA and PECR; most changes in force since 5 Feb 2026; data protection complaints procedure since 19 June 2026 (acknowledge within 30 days, tell people about the ICO) | Privacy complaint form, automatic acknowledgement, complaints log | Yes | 1 |
 | Privacy and Electronic Communications Regulations 2003 (PECR) | Consent for non-essential cookies (some low-risk analytics now exempt) and for marketing email; fines now match UK GDPR | Essential cookies only; marketing email only with opt-in | Yes | 1 |
 | Age Appropriate Design Code (Children's Code, 2021) | Services likely to be used by under-18s: high-privacy defaults, no nudging, profiling and location off by default, a children's DPIA | Under-18 accounts get private-by-default settings; no tracking or profiling for anyone | Yes (16–17s can join) | 1 |
-| ICO data protection fee (Data Protection (Charges and Information) Regulations 2018) | Yearly fee unless exempt | Run the ICO's fee self-assessment | Light | 0 |
+| ICO data protection fee (Data Protection (Charges and Information) Regulations 2018) | Yearly fee unless exempt | Run the ICO's fee self-assessment | Light | 0 (before the first deploy) |
 
 ### United Kingdom: online content and safety
 
@@ -559,7 +588,7 @@ This is the full register of UK, EU and US laws that apply to Office Talk as of 
 | Law (year) | What it requires | How Office Talk meets it | Demo | Phase |
 | --- | --- | --- | --- | --- |
 | FTC Act, Section 5 (1914) | No unfair or deceptive practices, including privacy and security claims | Privacy notice written from what the code actually does; reviewed each phase | Yes | 5 |
-| COPPA (1998; amended rule enforced since 22 Apr 2026) | Strict rules for collecting data from under-13s | 16+ age gate; delete any account found to belong to an under-13 | Yes | 1 |
+| COPPA (1998; amended rule enforced since 22 Apr 2026) | Strict rules for collecting data from under-13s | Date of birth and country at sign-up, 18+ in the US and 16+ elsewhere; delete any account found to belong to an under-13 | Yes | 1 |
 | TAKE IT DOWN Act (2025; platform duties since 19 May 2026) | A clear public process to request removal of non-consensual intimate images; remove them and known identical copies within 48 hours | Dedicated request form (signature and good-faith statement), 48-hour timer with alerts, image hashing for identical copies, records kept | Yes | 1, 3 |
 | 18 U.S.C. 2258A, as amended by the REPORT Act (2024) | Report apparent child sexual exploitation, trafficking and enticement to NCMEC; preserve report material for 1 year, kept securely | NCMEC escalation path in the moderation queue; locked evidence store with 1-year retention | Yes | 1 |
 | DMCA Section 512 (1998) | Safe harbour from copyright claims with a registered agent, takedown and counter-notice, and a repeat-infringer policy | Copyright form and counter-notice flow; agent registered on launch | Light | 1, 5 |
@@ -570,7 +599,7 @@ This is the full register of UK, EU and US laws that apply to Office Talk as of 
 | Americans with Disabilities Act (1990) | US courts often expect websites to be accessible | WCAG 2.2 AA, as above | Yes | 1 onward |
 | State comprehensive privacy laws (California CCPA/CPRA since 2020, and others) | 20 states have laws in force and 24 have passed one; rights to access, delete and opt out; honour Global Privacy Control in many; most apply only above revenue or data-volume thresholds | Same export and delete tools; no selling or ad sharing; GPC respected | Far below thresholds | 5 |
 | State breach notification laws (all 50 states) | Tell affected residents, and sometimes regulators, after a breach | Breach plan covers UK, EU and US notice | Yes | 5 |
-| State laws on minors and social media | Several states restrict minors' social media accounts; most exempt workplace tools | Check before allowing under-18s in the US; simplest is 18+ for US users | Check | 1 |
+| State laws on minors and social media | Several states restrict minors' social media accounts; most exempt workplace tools | 18+ for US users | Yes | 1 |
 | OFAC sanctions | Don't serve sanctioned countries or people | Same blocking as the UK | Light | 5 |
 
 ### Checked and not applicable now
@@ -624,17 +653,17 @@ Security stays at full strength: it is what a technical reviewer of the CV looks
 | Injection | SQLAlchemy parameterised queries only; Pydantic validation; never pass user text to a shell | 0 |
 | Cross-site request forgery | SameSite cookies plus CSRF tokens on state-changing requests | 1 |
 | WebSocket hijacking | Authenticate the handshake, check Origin, re-check permission on every subscribe, limit size and rate | 1 |
-| Password attacks and bots | Argon2; breached-password check; 5 failed sign-ins per account in 15 min, then CAPTCHA and growing delay (soft lock); same response whether or not an email exists; MFA; rotating refresh tokens; sign out everywhere; new-device email | 1 |
+| Password attacks and bots | Argon2; at least 8 characters, and companies can require more; breached-password check; 5 failed sign-ins per account in 15 min, then CAPTCHA and growing delay (soft lock); same response whether or not an email exists; MFA; rotating refresh tokens; sign out everywhere; new-device email | 1 |
 | Spam inside the product | Lower limits for new accounts; limits on messages, uploads and invites per hour; admins can mute or remove | 1 |
 | SSRF (link previews) | Fetch links through a proxy that blocks internal addresses | 1 |
-| Frozen accounts | A frozen member cannot sign in to that company; their sessions and tokens are revoked at once | 1 |
+| Frozen accounts | A frozen member cannot open that company; their access to it, including live connections, ends at once. Their other companies aren't affected | 1 |
 | Insecure uploads | Allow-list, real content type, size limits, renamed files, private bucket, malware scan | 3 |
 | Uncontrolled sharing | No public links by default; share links expire and can be revoked; admins can switch them off | 3 |
 | Guest call abuse | One-room tokens that end after 6 hours, password option, waiting room, instant removal, CAPTCHA on join | 4 |
 | Payment data | Stripe Checkout and portal only; verify Stripe webhook signatures | 5 |
 | Leaked secrets and old dependencies | Secret scanning, Secrets Manager, Dependabot, pip-audit, npm audit, pinned versions | 0 (Secrets Manager: 1) |
 | Data exposure | TLS everywhere, encrypted database volume, S3 and backups, security headers | 1 |
-| No trail after an incident | Log sign-ins, permission changes, admin actions and file transfers; never log passwords, tokens or message text | 1 |
+| No trail after an incident | Log sign-ins, permission changes, admin actions, platform admin reads of reported content and file transfers; never log passwords, tokens or message text | 1 |
 | Unknown weaknesses | OWASP ZAP scan, plus a fresh-eyes Claude review of the whole codebase against this table | 5 |
 
 ### Reliability
@@ -667,7 +696,9 @@ Pricing, storage, roles and guests are settled. The few open items below each ha
 | Chats between people | Chat and Files tabs only |
 | People who leave | Frozen; seat charged until closed; "Transfer files and close" |
 | Guests | No accounts; 6 hours per visit; link ends with the meeting |
-| Age | 16+ |
+| Age | 16+ in the UK and EU, 18+ in the US; date of birth and country asked at sign-up |
+| Accounts and sign-in | Any email address; passwords of 8 or more characters; "Remember me" lasts until 90 days without a visit (section 2) |
+| Platform admins and company content | No access unless it has been reported; every read logged |
 | Free companies | Platform admin page, "free until" date picker, all features |
 | Backups | Nightly, changed files only, Glacier Deep Archive |
 | Company address | `yoursite.com/c/acme` after sign-in |
@@ -685,4 +716,4 @@ Pricing, storage, roles and guests are settled. The few open items below each ha
 - [ ] **OnlyOffice on and off** (section 10). Suggested: start on demand, stop every evening.
 - [ ] **After the trial or a free company's end date.** Suggested: read-only until a test card is added or the date is extended.
 - [ ] **After week 51.** Stop at "portfolio complete", build phase 6, or bring back AI summaries?
-- [ ] **Under-18s.** 16+ brings in the UK Children's Code and the Online Safety Act's children's duties (section 11). Keep 16+ everywhere, or make it 18+ for US users only? Suggested: 16+ in the UK and EU, 18+ in the US.
+- [x] **Under-18s.** Decided: 16+ in the UK and EU, 18+ in the US (see `docs/decisions.md`).
