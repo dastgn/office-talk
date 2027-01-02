@@ -48,6 +48,7 @@ jobs:
           - 127.0.0.1:8025:8025
     env:
       DATABASE_URL: postgresql+psycopg://officetalk:officetalk@127.0.0.1:5432/officetalk
+      APP_URL: http://localhost:8080
       MAIL_HOST: 127.0.0.1
       MAIL_PORT: "1025"
       MAIL_FROM: Office Talk <no-reply@officetalk.test>

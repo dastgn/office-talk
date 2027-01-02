@@ -2,17 +2,16 @@
 
 import asyncio
 import json
-from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime
 from email.headerregistry import Address
 
 import httpx
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import auth
-from app.main import app
+from app.mailer import Email
 from app.models import TermsAcceptance, User
 from app.passwords import verify_password
 
@@ -29,22 +28,6 @@ DETAILS = {
 }
 # 17 all year round: old enough in the UK but not in the US.
 SEVENTEEN = date(datetime.now(UTC).year - 17, 1, 1).isoformat()
-
-
-@pytest.fixture
-async def client(session: AsyncSession) -> AsyncIterator[httpx.AsyncClient]:
-    def no_breaches(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200)
-
-    async def fake_breach_client() -> AsyncIterator[httpx.AsyncClient]:
-        async with httpx.AsyncClient(transport=httpx.MockTransport(no_breaches)) as fake:
-            yield fake
-
-    app.dependency_overrides[auth.get_http_client] = fake_breach_client
-    transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        yield client
-    app.dependency_overrides.clear()
 
 
 async def count(session: AsyncSession, table: type) -> int:
@@ -69,8 +52,11 @@ async def test_saves_user_and_terms_acceptance(
     assert abs((datetime.now(UTC) - acceptance.accepted_at).total_seconds()) < 60
 
 
-async def test_registered_email_gets_the_same_reply_and_changes_nothing(
-    client: httpx.AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+async def test_verified_email_gets_the_same_reply_and_changes_nothing(
+    client: httpx.AsyncClient,
+    session: AsyncSession,
+    outbox: list[Email],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     hashed: list[str] = []
 
@@ -82,6 +68,9 @@ async def test_registered_email_gets_the_same_reply_and_changes_nothing(
     again = {"email": "FRED@example.com", "name": "Someone else", "password": "another password"}
 
     first = await client.post("/auth/sign-up", json=DETAILS)
+    verified = {"email_verified_at": func.now(), "last_email_sent_at": None}
+    await session.execute(update(User).values(verified))
+    await session.commit()
     second = await client.post("/auth/sign-up", json=DETAILS | again)
 
     assert (second.status_code, second.content) == (first.status_code, first.content)
@@ -91,6 +80,8 @@ async def test_registered_email_gets_the_same_reply_and_changes_nothing(
     user = (await session.scalars(select(User))).one()
     assert (user.email, user.name, user.password_hash) == ("fred@example.com", "Fred", "hash 1")
     assert await count(session, TermsAcceptance) == 1
+    assert outbox[1].subject == "You already have an Office Talk account"
+    assert "#token=" not in outbox[1].body
 
 
 async def test_same_email_at_the_same_moment_creates_one_account(

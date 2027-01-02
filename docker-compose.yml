@@ -47,6 +47,8 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-officetalk}:${POSTGRES_PASSWORD:-officetalk}@db:5432/${POSTGRES_DB:-officetalk}
       REDIS_URL: redis://redis:6379/0
+      # Links in emails start with this.
+      APP_URL: http://localhost:8080
       MAIL_HOST: mailpit
       MAIL_PORT: "1025"
       MAIL_FROM: Office Talk <no-reply@officetalk.test>
