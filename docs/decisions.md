@@ -55,3 +55,6 @@ One dated line per decision, newest at the bottom.
 - 2027-01-02: (PR 2) The minimum age is 18 in the US and 16 in every other country, as plan section 11 says.
 - 2027-01-02: (PRs 3 and 6) People accept Terms and Privacy pages marked "Draft", recorded as version `draft-1`. Real text replaces them before launch.
 - 2027-01-02: (PR 5) The frontend uses React Router for pages.
+- 2027-01-02: (PR 2) Passwords are hashed with Argon2id (`argon2-cffi`) at OWASP's 19 MiB, 2 passes, 1 thread setting, because the planned server has about 2 GB of RAM. Each hash records its own settings, so they can be raised later. Passwords are normalised (Unicode NFKC) before hashing, so accents match across devices.
+- 2027-01-02: (PR 2) `httpx` moves from `requirements-dev.txt` to `requirements.txt`, because the breached-password check uses it. The check gives up after 3 seconds.
+- 2027-01-02: (PR 2) US territories with their own country codes (PR, GU, VI, AS, MP, UM) are 18+ like the US. This narrows the earlier 2027-01-02 line that gave every country except the US 16+.
