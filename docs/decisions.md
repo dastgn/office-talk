@@ -20,9 +20,9 @@ One dated line per decision, newest at the bottom.
 - 2026-11-15: Local LiveKit runs in dev mode with `--node-ip 127.0.0.1`, published on 127.0.0.1 as 7880/tcp (HTTP/WS), 7881/tcp (ICE over TCP) and 7882/udp (all media on one muxed port), with keys from `LIVEKIT_KEYS`. Only browsers on the same PC can join, and there's no TURN locally.
 - 2026-11-15: Every Docker image (compose and Dockerfiles) is pinned to an exact version tag, choosing releases at least 7 days old to match the Dependabot cooldown.
 - 2026-12-11: The AWS Region is eu-west-2 (London).
-- 2026-12-11: The AWS account is a classic account on the Free plan (about 6 months). Root has MFA and isn't used day to day. Daily access is the IAM user `fred-admin`, with MFA and no access keys.
-- 2026-12-11: IAM Identity Center is deferred, because enabling it creates an AWS Organization, which auto-upgrades the account from the Free plan and expires its credits. Revisit when we upgrade to Paid, and then replace the IAM user with SSO.
-- 2026-12-11: A monthly AWS cost budget of $20 exists in the console, with email alerts at 85% and 100% of actual spend and 100% of forecast spend.
+- 2026-12-11: The AWS account is a classic account on the Paid plan, with no credits. Root has MFA and isn't used day to day. Daily access is the IAM user `fred-admin`, with MFA and no access keys. (Corrected 2027-01-02.)
+- 2026-12-11: IAM Identity Center is still deferred, to be revisited. Until then, daily access stays with the IAM user. (Corrected 2027-01-02.)
+- 2026-12-11: A monthly AWS cost budget of $20 exists in the console, with email alerts at 50%, 85% and 100% of actual spend and 100% of forecast spend. (Updated 2027-01-02.)
 - 2026-12-11: Infrastructure as code uses Terraform (>= 1.17), not AWS CDK, with `hashicorp/aws` `~> 6.0` (locked at 6.75.0) in eu-west-2 and the default tag `project = "office-talk"`. No AWS profile, credentials or account ID go in the repo; the shell's `AWS_PROFILE` supplies them. `.terraform.lock.hcl` is committed with hashes for Windows, Linux and macOS. State stays local and git-ignored until remote state is decided.
 - 2027-01-01: We build locally first and deploy once two users can sign in and chat. The Terraform resources and the "hello" app deploy move from phase 0 to phase 1, just after basic live chat; no tasks are dropped. The live site is for test accounts only until phase 1 is done.
 - 2027-01-01: `httpx` moved from 0.28.1 to 0.29.0 via Dependabot (#8), replacing the 0.28.1 pin in the 2026-11-11 line. The plan to switch to `httpx2` is unchanged.
