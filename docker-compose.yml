@@ -31,6 +31,14 @@ services:
       timeout: 3s
       retries: 10
 
+  # Catches every email the app sends, so none leave this PC. Read them at :8025.
+  # Kept in memory only: they clear on restart. SMTP (1025) is not published, because
+  # only the backend needs it. The image has its own health check.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8025:8025"
+
   backend:
     build: ./backend
     # --root-path /api: Caddy strips /api before proxying, so tell FastAPI where it is
@@ -39,12 +47,19 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-officetalk}:${POSTGRES_PASSWORD:-officetalk}@db:5432/${POSTGRES_DB:-officetalk}
       REDIS_URL: redis://redis:6379/0
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      MAIL_FROM: Office Talk <no-reply@officetalk.test>
+      # Only the tests use this, to read back the emails they send.
+      MAILPIT_URL: http://mailpit:8025
     volumes:
       - ./backend:/app
     depends_on:
       db:
         condition: service_healthy
       redis:
+        condition: service_healthy
+      mailpit:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]

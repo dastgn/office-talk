@@ -25,7 +25,7 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    # Same image as the db service in docker-compose.yml. Throwaway credentials.
+    # Same images as the db and mailpit services in docker-compose.yml. Throwaway credentials.
     services:
       db:
         image: postgres:16.15-alpine
@@ -40,8 +40,18 @@ jobs:
           --health-interval 5s
           --health-timeout 3s
           --health-retries 10
+      # Catches the emails the tests send. The image has its own health check.
+      mailpit:
+        image: axllent/mailpit:v1.35.1
+        ports:
+          - 127.0.0.1:1025:1025
+          - 127.0.0.1:8025:8025
     env:
       DATABASE_URL: postgresql+psycopg://officetalk:officetalk@127.0.0.1:5432/officetalk
+      MAIL_HOST: 127.0.0.1
+      MAIL_PORT: "1025"
+      MAIL_FROM: Office Talk <no-reply@officetalk.test>
+      MAILPIT_URL: http://127.0.0.1:8025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

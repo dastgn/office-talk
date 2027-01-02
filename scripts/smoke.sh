@@ -7,6 +7,7 @@ BASE=${SMOKE_BASE:-http://localhost:8080}
 S3=${SMOKE_S3:-http://localhost:9000}
 S3_CONSOLE=${SMOKE_S3_CONSOLE:-http://localhost:9001}
 LIVEKIT=${SMOKE_LIVEKIT:-http://localhost:7880}
+MAILPIT=${SMOKE_MAILPIT:-http://localhost:8025}
 BUCKET=${S3_BUCKET:-officetalk-dev}
 
 failures=0
@@ -62,6 +63,8 @@ check "s3: bucket '$BUCKET' exists" 200 "$(status -I --aws-sigv4 'aws:amz:eu-wes
 check "s3: bucket '$BUCKET' is private" 403 "$(status -I "$S3/$BUCKET")"
 
 contains "livekit: / answers OK" 'OK' "$LIVEKIT/"
+
+check "mailpit: /readyz" 200 "$(status "$MAILPIT/readyz")"
 
 if [ "$failures" -gt 0 ]; then
 	echo "$failures check(s) failed"

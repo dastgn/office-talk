@@ -70,7 +70,7 @@ A person's "team manager" for personal storage is the manager they report to on 
 ### Accounts, sign-in and sessions
 
 - **Sign-up:** any email address, not only a work one. We ask for date of birth and, next to it, country: 16+ in the UK and EU, 18+ in the US. Under-18s get stricter privacy defaults.
-- **Email verification:** until the email is verified, the person only sees the "check your email" screen. The link lasts 24 hours.
+- **Email verification:** until the email is verified, the person only sees the "check your email" screen. The link lasts 24 hours, and finishing also needs the password chosen at that sign-up, with a limit on wrong attempts. If someone signs up again before verifying, the newest sign-up replaces the old details and cancels the old link.
 - **Passwords:** at least 8 characters, and at least 64 must be allowed. Spaces are fine and there are no symbol rules. Passwords are checked against known breaches.
 - **Sessions:** access tokens last 15 minutes and are renewed by a refresh token that changes on each use. Without "Remember me", a session lasts 1 day. With it, the person stays signed in on that device with no fixed end date: each visit renews it, and it expires after 90 days without a visit. Sign out, sign out everywhere and password reset always end it.
 - **Password reset:** the emailed link lasts 30 minutes and works once. A reset signs out every device and doesn't skip MFA.

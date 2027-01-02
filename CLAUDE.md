@@ -10,16 +10,17 @@ The repo is at the start of **phase 1**, with some phase 0 items still open (pla
 
 - `docs/plan.md`: the source of truth for scope, roles, data model, stack, phases and compliance. Read the relevant section before starting any task.
 - `docs/wireframes/*.html`: static HTML/CSS/JS mockups with no build step. Open them directly in a browser.
-- `backend/`: a FastAPI app with `GET /health`. `app/db.py` has the async SQLAlchemy engine, `SessionLocal` and `Base` (UUID key, `created_at`/`updated_at`); `app/models.py` has the tables, so far only `users`; `migrations/` has the Alembic migrations. No endpoint uses the database yet.
+- `backend/`: a FastAPI app with `GET /health`. `app/db.py` has the async SQLAlchemy engine, `SessionLocal` and `Base` (UUID key, `created_at`/`updated_at`); `app/models.py` has the tables, so far only `users`; `app/mailer.py` has the `Mailer` interface and `SmtpMailer`; `migrations/` has the Alembic migrations. No endpoint uses the database yet.
 - `frontend/`: React + TS + Vite. One page that shows the backend health. No Tailwind or TanStack Query yet.
 - `infra/`: the local Caddyfile, plus a Terraform scaffold (`versions.tf`, `providers.tf`: aws provider in eu-west-2, no resources, local git-ignored state). Never run `terraform plan`/`apply` or `aws` commands without the owner's say-so.
-- `docker-compose.yml`: db (Postgres 16), redis, backend, frontend (Vite), caddy, rustfs + s3-init, and livekit. Every image is pinned to an exact version, and every port is bound to `127.0.0.1`; keep it that way for any new service.
+- `docker-compose.yml`: db (Postgres 16), redis, backend, frontend (Vite), caddy, rustfs + s3-init, livekit, and mailpit. Every image is pinned to an exact version, and every port is bound to `127.0.0.1`; keep it that way for any new service.
   - **Caddy** (`infra/caddy/Caddyfile`) is the only web entry, at http://localhost:8080 (HTTP only). `/api/*` goes to the backend with the prefix stripped (uvicorn runs with `--root-path /api`), and everything else, including the Vite HMR websocket, goes to the frontend. The backend (8000) and Vite (5173) ports aren't published.
   - **RustFS** is the local S3 stand-in, replacing MinIO, whose images are gone: S3 API on :9000, console on :9001. The one-shot `s3-init` container (aws-cli) creates the `officetalk-dev` bucket. There's no storage code yet.
   - **LiveKit** runs in dev mode with `--node-ip 127.0.0.1`: :7880 HTTP/WS, :7881 ICE over TCP, :7882/udp media.
+  - **Mailpit** catches every email the backend sends and shows them at :8025. SMTP (1025) isn't published. `tests/test_mailer.py` uses it too.
   - Credentials are placeholders in compose defaults and `.env.example`, using `S3_*` and `LIVEKIT_*` names.
 
-- `.github/workflows/ci.yml`: GitHub Actions CI on every PR and push to `main`. The `backend` job runs ruff check, ruff format --check and pytest, with a Postgres service. The `frontend` job runs typecheck and build. These job names are the required checks in the `main` ruleset, so don't rename them. `.github/dependabot.yml` sends weekly pip, npm and Actions updates.
+- `.github/workflows/ci.yml`: GitHub Actions CI on every PR and push to `main`. The `backend` job runs ruff check, ruff format --check and pytest, with Postgres and Mailpit services. The `frontend` job runs typecheck and build. These job names are the required checks in the `main` ruleset, so don't rename them. `.github/dependabot.yml` sends weekly pip, npm and Actions updates.
 
 There's no storage or call code yet, and no production Caddy config. Don't invent commands for them.
 
