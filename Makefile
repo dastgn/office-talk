@@ -1,7 +1,7 @@
 # Thin wrappers around docker compose, so the host only needs Docker.
 # Without make, run the commands on the right directly.
 
-.PHONY: up down logs test lint smoke
+.PHONY: up down logs migrate test lint smoke
 
 up:
 	docker compose up --build
@@ -12,8 +12,13 @@ down:
 logs:
 	docker compose logs -f
 
+# Apply any new database migrations to the dev database.
+migrate:
+	docker compose run --rm backend alembic upgrade head
+
+# Starts Postgres if needed. The tests create their own officetalk_test database.
 test:
-	docker compose run --rm --no-deps backend pytest
+	docker compose run --rm backend pytest
 
 lint:
 	docker compose run --rm --no-deps backend ruff check .

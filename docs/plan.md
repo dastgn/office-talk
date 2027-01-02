@@ -369,7 +369,7 @@ Phase 1 can start before phase 0 is finished. Two items still hold up parts of i
 
 Build these in the order listed. The rules are in section 2, "Accounts, sign-in and sessions".
 
-- [ ] Database: SQLAlchemy and Alembic set up, with the first migration
+- [x] Database: SQLAlchemy and Alembic set up, with the first migration
 - [ ] Sign-up and verification: any email address, date of birth and country with the age check (16+, or 18+ in the US), Terms acceptance recorded with version and time, breached-password check, email verification; `Mailer` and a local mail-catcher container
 - [ ] Login and sessions: sign in, "Remember me", sign out, device list, sign out everywhere, new-device email; rate limits and Turnstile
 - [ ] Companies and roles: choose, create and join company; `/c/slug` paths; company home; invites; owner, IT admin, member; company password minimum; the central `can()` function and cross-company tests
