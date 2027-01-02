@@ -1,8 +1,9 @@
 """Database tables. Every schema change also needs an Alembic migration."""
 
+import uuid
 from datetime import date, datetime
 
-from sqlalchemy import DateTime, Index, String, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -25,3 +26,17 @@ class User(Base):
 
 # Fred@x.com and fred@x.com are the same account.
 Index("uq_users_email_lower", func.lower(User.email), unique=True)
+
+
+class TermsAcceptance(Base):
+    """Proof of who accepted which version of the Terms, and when. Belongs to a person."""
+
+    __tablename__ = "terms_acceptances"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    terms_version: Mapped[str] = mapped_column(String(20))
+    accepted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
