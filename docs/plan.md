@@ -299,11 +299,11 @@ Every table that holds company data carries a `company_id`. The exceptions belon
 | companies | name, slug (the `/c/slug` path), industry, size band, logo colour, plan (paid, trial, free), free\_until, settings (retention, guest policy, MFA rule, login methods, minimum password length) | Free companies are created by the platform admin |
 | subscriptions | company, Stripe ids (test mode), seats (min 3), +10 GB packs, +100 GB packs, monthly or yearly, trial ends, status | Phase 5 |
 | platform\_admins | user, granted\_by, MFA required | Only you at first; every action in `audit_log` |
-| users | email, email verified at, name, password hash (empty if they only use Google or Microsoft), password minimum met, avatar, MFA secret, status, custom status, date of birth, country | A user can belong to several companies |
+| users | email, email verified at, last email sent at, name, password hash (empty if they only use Google or Microsoft), password minimum met, avatar, MFA secret, status, custom status, date of birth, country | A user can belong to several companies |
 | user\_identities | user, provider (Google, Microsoft), provider's user id | Lets one account sign in more than one way |
 | passkeys | user, credential id, public key, name, last used | MFA |
 | recovery\_codes | user, code hash, used at | 10 per user, one use each |
-| email\_tokens | user, type (verify email, reset password), token hash, expires at, used at | Verify lasts 24 hours; reset lasts 30 minutes |
+| email\_tokens | user, type (verify email, reset password), token hash, expires at, used at, wrong passwords | One link of each type per person. Verify lasts 24 hours; reset lasts 30 minutes |
 | terms\_acceptances | user, Terms version, accepted at | ESIGN record (section 11) |
 | company\_members | company, user, role (owner, IT admin, member), state (active, frozen, closed), job title, department, phone, location, time zone, pronouns, bio, skills, manager (reports to) | Manager gets personal-storage alerts |
 | invites | company, email, role, server (optional), token hash, invited by, expires at, accepted at | Joining a company by invite |
