@@ -358,7 +358,7 @@ Phase 1 is the longest, at 13 weeks, because accounts, permissions, live chat, r
 - [ ] Write `CLAUDE.md`, `README.md` and `docs/plan.md` (this plan)
 - [x] Docker Compose: FastAPI, Postgres, Redis, Caddy, RustFS (S3 stand-in, replacing MinIO), LiveKit server
 - [ ] GitHub Actions: lint, type check, test, build, accessibility checks; Dependabot, pip-audit, npm audit, secret scanning
-- [x] AWS account: classic account on the Free plan, root MFA (root unused day to day), daily IAM user with MFA and no access keys, $20 monthly budget with email alerts; the Region stays eu-west-2 (London)
+- [x] AWS account: classic account on the Paid plan with no credits, root MFA (root unused day to day), daily IAM user with MFA and no access keys, $20 monthly budget with email alerts; the Region stays eu-west-2 (London)
 - [ ] Run the ICO fee self-assessment (needed before the first deploy)
 
 Done when: the stack runs locally with `docker compose up`, CI passes on every pull request, and the server wireframe is done.
