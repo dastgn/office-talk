@@ -42,3 +42,8 @@ One dated line per decision, newest at the bottom.
 - 2027-01-01: Phase 1 build order: database, sign-up and verification, login and sessions, companies and roles, servers and basic chat, password reset, MFA, Google/Microsoft, platform admin, then deploy. This replaces the earlier 2027-01-01 plan to deploy just after basic live chat.
 - 2027-01-01: Phase 0 doesn't block phase 1, but the server wireframe comes before any server screens, and the ICO fee check comes before the first deploy.
 - 2027-01-01: Sign-up asks for country next to date of birth, so the 18+ rule can be applied to people in the US.
+- 2027-01-02: The backend uses async SQLAlchemy 2.1 with the `psycopg` 3 driver, because live chat holds many connections open. Alembic uses the same driver and the same `DATABASE_URL`.
+- 2027-01-02: Migrations are run by hand (`alembic upgrade head`), never when the backend starts, so the schema doesn't change by surprise.
+- 2027-01-02: The first migration creates `users` with only what sign-up needs. Other columns arrive with their own tasks. Emails are unique regardless of capitals, and country is a two-letter ISO code.
+- 2027-01-02: Tests delete and recreate a separate `officetalk_test` database on each run, so it works on existing volumes and never touches dev data. `make test` now needs Postgres.
+- 2027-01-02: Before any test touches data, `backend/tests/database.py` removes a `?dbname=` override from `DATABASE_URL` and asks Postgres which database is really open. The tests stop unless it's `officetalk_test`.

@@ -6,11 +6,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Office Talk is a Discord-style business collaboration site (company workspaces → team/project servers with chat, files, tasks/calendar, roadmap, and LiveKit calls). It is a CV portfolio project: real-product quality, but no real payments and no public launch.
 
-The repo is at **phase 0**. It holds:
+The repo is at the start of **phase 1**, with some phase 0 items still open (plan §8). It holds:
 
 - `docs/plan.md`: the source of truth for scope, roles, data model, stack, phases and compliance. Read the relevant section before starting any task.
 - `docs/wireframes/*.html`: static HTML/CSS/JS mockups with no build step. Open them directly in a browser.
-- `backend/`: a FastAPI app with `GET /health` and one pytest. It has no database code yet.
+- `backend/`: a FastAPI app with `GET /health`. `app/db.py` has the async SQLAlchemy engine, `SessionLocal` and `Base` (UUID key, `created_at`/`updated_at`); `app/models.py` has the tables, so far only `users`; `migrations/` has the Alembic migrations. No endpoint uses the database yet.
 - `frontend/`: React + TS + Vite. One page that shows the backend health. No Tailwind or TanStack Query yet.
 - `infra/`: the local Caddyfile, plus a Terraform scaffold (`versions.tf`, `providers.tf`: aws provider in eu-west-2, no resources, local git-ignored state). Never run `terraform plan`/`apply` or `aws` commands without the owner's say-so.
 - `docker-compose.yml`: db (Postgres 16), redis, backend, frontend (Vite), caddy, rustfs + s3-init, and livekit. Every image is pinned to an exact version, and every port is bound to `127.0.0.1`; keep it that way for any new service.
@@ -19,7 +19,7 @@ The repo is at **phase 0**. It holds:
   - **LiveKit** runs in dev mode with `--node-ip 127.0.0.1`: :7880 HTTP/WS, :7881 ICE over TCP, :7882/udp media.
   - Credentials are placeholders in compose defaults and `.env.example`, using `S3_*` and `LIVEKIT_*` names.
 
-- `.github/workflows/ci.yml`: GitHub Actions CI on every PR and push to `main`. The `backend` job runs ruff check, ruff format --check and pytest. The `frontend` job runs typecheck and build. These job names are the required checks in the `main` ruleset, so don't rename them. `.github/dependabot.yml` sends weekly pip, npm and Actions updates.
+- `.github/workflows/ci.yml`: GitHub Actions CI on every PR and push to `main`. The `backend` job runs ruff check, ruff format --check and pytest, with a Postgres service. The `frontend` job runs typecheck and build. These job names are the required checks in the `main` ruleset, so don't rename them. `.github/dependabot.yml` sends weekly pip, npm and Actions updates.
 
 There's no storage or call code yet, and no production Caddy config. Don't invent commands for them.
 
@@ -30,12 +30,15 @@ The host only needs Docker. `make` isn't installed on the dev machine, so each t
 | make | docker compose |
 | --- | --- |
 | `make up` | `docker compose up --build` |
-| `make test` | `docker compose run --rm --no-deps backend pytest` |
+| `make migrate` | `docker compose run --rm backend alembic upgrade head` |
+| `make test` | `docker compose run --rm backend pytest` |
 | `make lint` | `docker compose run --rm --no-deps backend ruff check .`, then `... backend ruff format --check .`, then `... frontend npm run typecheck` |
 | `make smoke` | `sh scripts/smoke.sh` (with the stack running; Git Bash on Windows) |
 | `make down` | `docker compose down` |
 
-Run a single test with `docker compose run --rm --no-deps backend pytest tests/test_health.py::test_health_returns_ok`.
+Run a single test with `docker compose run --rm backend pytest tests/test_health.py::test_health_returns_ok`.
+
+Draft a migration with `docker compose run --rm backend alembic revision --autogenerate -m "..."`, then review it. Migrations are applied by hand, never on start-up. Tests drop and recreate their own `officetalk_test` database (`backend/tests/conftest.py`), never the dev one.
 
 ## How to work from the plan
 

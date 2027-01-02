@@ -25,6 +25,23 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    # Same image as the db service in docker-compose.yml. Throwaway credentials.
+    services:
+      db:
+        image: postgres:16.15-alpine
+        env:
+          POSTGRES_USER: officetalk
+          POSTGRES_PASSWORD: officetalk
+          POSTGRES_DB: officetalk
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U officetalk -d officetalk"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://officetalk:officetalk@127.0.0.1:5432/officetalk
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

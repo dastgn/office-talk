@@ -6,7 +6,7 @@ A Discord-style collaboration site for businesses: company workspaces, team and 
 
 | Folder | What's in it |
 | --- | --- |
-| `backend/` | FastAPI app (Python 3.12) |
+| `backend/` | FastAPI app (Python 3.12), with Alembic migrations in `backend/migrations/` |
 | `frontend/` | React + TypeScript + Vite |
 | `infra/` | Local Caddy config; Terraform scaffold for AWS eu-west-2 (no resources yet) |
 | `scripts/` | Smoke test for the local stack |
@@ -42,6 +42,22 @@ Check the running stack with the smoke test (Git Bash on Windows):
 sh scripts/smoke.sh            # or: make smoke
 ```
 
+### Database migrations
+
+Migrations never run by themselves. Apply them after the first start, and whenever you pull a change that adds one:
+
+```sh
+docker compose run --rm backend alembic upgrade head              # make migrate
+```
+
+After changing a table in `backend/app/models.py`, draft a migration, then read and edit it before applying it:
+
+```sh
+docker compose run --rm backend alembic revision --autogenerate -m "describe the change"
+```
+
+If the backend's Python packages have changed, run `docker compose build backend` first.
+
 ### LiveKit on Docker Desktop for Windows
 
 WebRTC media normally travels over UDP. LiveKit needs three ports, all published on `127.0.0.1`:
@@ -59,10 +75,12 @@ What this rules out: only browsers on the same PC can join a local call, so ther
 ## Test and lint
 
 ```sh
-docker compose run --rm --no-deps backend pytest                  # make test
+docker compose run --rm backend pytest                            # make test
 docker compose run --rm --no-deps backend ruff check .            # make lint (all three)
 docker compose run --rm --no-deps backend ruff format --check .
 docker compose run --rm --no-deps frontend npm run typecheck
 ```
+
+The tests need Postgres, so the first command starts it if it isn't running. They delete and recreate their own `officetalk_test` database on every run, including on an existing volume, and never touch your dev data. Don't keep anything in `officetalk_test`.
 
 Stop with `docker compose down`. Add `-v` to delete the data volumes (Postgres, S3 and Caddy).
