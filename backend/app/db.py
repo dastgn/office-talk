@@ -2,17 +2,25 @@
 
 import os
 import uuid
+from collections.abc import AsyncIterator
 from datetime import datetime
 
 from sqlalchemy import DateTime, MetaData, func
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 
 # Connections open on first use, so importing this module doesn't need a running database.
-engine = create_async_engine(DATABASE_URL, pool_pre_ping=True)
+# hide_parameters keeps values such as emails and password hashes out of database error messages.
+engine = create_async_engine(DATABASE_URL, pool_pre_ping=True, hide_parameters=True)
 SessionLocal = async_sessionmaker(engine, expire_on_commit=False)
+
+
+async def get_session() -> AsyncIterator[AsyncSession]:
+    """One session per request. Endpoints use it with Depends and commit their own changes."""
+    async with SessionLocal() as session:
+        yield session
 
 
 class Base(DeclarativeBase):
