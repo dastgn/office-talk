@@ -29,10 +29,13 @@ Caddy is the single front door, set up like production: `/api/*` goes to FastAPI
 | API docs | http://localhost:8080/api/docs |
 | S3 API (RustFS) | http://localhost:9000 (bucket `officetalk-dev`, created on start-up) |
 | S3 console | http://localhost:9001/rustfs/console/ (dev login `officetalk` / `officetalk-dev-secret`) |
+| Emails the app sends (Mailpit) | http://localhost:8025 |
 | LiveKit | `ws://localhost:7880` (dev key `devkey`) |
 | Postgres / Redis | `localhost:5432` / `localhost:6379` |
 
 All ports are bound to `127.0.0.1`, so they can't be reached from other devices on your network. Every credential is a dev placeholder. Copy `.env.example` to `.env` to change them.
+
+Mailpit catches every email the app sends, so none leave your PC. It keeps them in memory, so they clear when it restarts.
 
 RustFS stands in for S3 locally. MinIO was the original plan, but its community edition was archived and its Docker images were removed (see [`docs/decisions.md`](docs/decisions.md)).
 
@@ -81,6 +84,6 @@ docker compose run --rm --no-deps backend ruff format --check .
 docker compose run --rm --no-deps frontend npm run typecheck
 ```
 
-The tests need Postgres, so the first command starts it if it isn't running. They delete and recreate their own `officetalk_test` database on every run, including on an existing volume, and never touch your dev data. Don't keep anything in `officetalk_test`.
+The tests need Postgres and Mailpit, so the first command starts them if they aren't running. They delete and recreate their own `officetalk_test` database on every run, including on an existing volume, and never touch your dev data. Don't keep anything in `officetalk_test`.
 
 Stop with `docker compose down`. Add `-v` to delete the data volumes (Postgres, S3 and Caddy).

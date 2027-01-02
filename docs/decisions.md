@@ -47,3 +47,11 @@ One dated line per decision, newest at the bottom.
 - 2027-01-02: The first migration creates `users` with only what sign-up needs. Other columns arrive with their own tasks. Emails are unique regardless of capitals, and country is a two-letter ISO code.
 - 2027-01-02: Tests delete and recreate a separate `officetalk_test` database on each run, so it works on existing volumes and never touches dev data. `make test` now needs Postgres.
 - 2027-01-02: Before any test touches data, `backend/tests/database.py` removes a `?dbname=` override from `DATABASE_URL` and asks Postgres which database is really open. The tests stop unless it's `officetalk_test`.
+- 2027-01-02: `Mailer` (`backend/app/mailer.py`) uses Python's built-in `smtplib`, so there's no new package. Mailpit (`axllent/mailpit`) is the local mail catcher, in Docker Compose and in CI. Amazon SES comes with the deploy task.
+- 2027-01-02: No email queue yet. The backend sends email in the background after replying, and "Resend" covers any that get lost. arq arrives when live chat needs it, and email moves to it then.
+- 2027-01-02: Sign-up and verification is split into 7 pull requests: (1) `Mailer`, (2) password, country and age rules, (3) sign-up endpoint, (4) email verification endpoints, (5) frontend setup, (6) sign-up page, (7) check-your-email and verify pages.
+- 2027-01-02: (PRs 4 and 7) Signing up again before verifying replaces the old details and cancels the old link. Verifying needs the link and the password from that sign-up, with a limit on wrong attempts. Otherwise someone could sign up with another person's email, and that person would activate the stranger's password by clicking the link.
+- 2027-01-02: (PR 2) Breached passwords are checked with Have I Been Pwned, which receives only the first 5 characters of the password's SHA-1 hash. If it's down, sign-up is allowed and the failure is logged. Passwords can be up to 128 characters.
+- 2027-01-02: (PR 2) The minimum age is 18 in the US and 16 in every other country, as plan section 11 says.
+- 2027-01-02: (PRs 3 and 6) People accept Terms and Privacy pages marked "Draft", recorded as version `draft-1`. Real text replaces them before launch.
+- 2027-01-02: (PR 5) The frontend uses React Router for pages.

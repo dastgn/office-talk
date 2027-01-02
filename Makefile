@@ -16,7 +16,7 @@ logs:
 migrate:
 	docker compose run --rm backend alembic upgrade head
 
-# Starts Postgres if needed. The tests create their own officetalk_test database.
+# Starts Postgres and Mailpit if needed. The tests create their own officetalk_test database.
 test:
 	docker compose run --rm backend pytest
 
@@ -25,6 +25,6 @@ lint:
 	docker compose run --rm --no-deps backend ruff format --check .
 	docker compose run --rm --no-deps frontend npm run typecheck
 
-# Needs the stack running (make up). Checks Caddy, the S3 stand-in and LiveKit.
+# Needs the stack running (make up). Checks Caddy, the S3 stand-in, LiveKit and Mailpit.
 smoke:
 	sh scripts/smoke.sh
